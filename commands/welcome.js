@@ -1,18 +1,32 @@
+/**
+ * EW,R HASAN - Welcome Command & Join Event Handler
+ * Owner: 𝗕𝗛- 𝗛𝗔𝗦𝗔𝗡 𝗫 -𝗠𝗗2.0
+ */
 const { handleWelcome } = require('../lib/welcome');
 const { isWelcomeOn, getWelcome } = require('../lib/index');
 const { channelInfo } = require('../lib/messageConfig');
 const { lidToMention } = require('../lib/jidHelper');
+const config = require('../config');
 const fetch = require('node-fetch');
+
+function getBrandFooter() {
+    const botName = global.botname || config.BOT_NAME || 'EW,R HASAN';
+    const ownerName = global.ownername || config.OWNER_NAME || '𝗕𝗛- 𝗛𝗔𝗦𝗔𝗡 𝗫 -𝗠𝗗2.0';
+    const tgLink = config.TG_GROUP_LINK || 'https://t.me/+YofJ2wovWg80NTE9';
+    return `> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ ${botName} • ${ownerName}*\n> *TG Pair:* ${tgLink}`;
+}
 
 async function welcomeCommand(sock, chatId, message, match) {
     if (!chatId.endsWith('@g.us')) {
-        await sock.sendMessage(chatId, { text: 'This command can only be used in groups.' });
+        await sock.sendMessage(chatId, { text: 'This command can only be used in groups.', ...channelInfo }, { quoted: message });
         return;
     }
 
     const text = message.message?.conversation ||
                 message.message?.extendedTextMessage?.text || '';
-    const matchText = text.split(' ').slice(1).join(' ');
+    const matchText = typeof match === 'string' && match.trim()
+        ? match.trim()
+        : text.split(' ').slice(1).join(' ');
 
     await handleWelcome(sock, chatId, message, matchText);
 }
@@ -40,6 +54,7 @@ async function handleJoinEvent(sock, id, participants) {
     const groupMetadata = await sock.groupMetadata(id);
     const groupName = groupMetadata.subject;
     const groupDesc = groupMetadata.desc || 'No description available';
+    const brandFooter = getBrandFooter();
 
     for (const participant of participants) {
         try {
@@ -56,6 +71,7 @@ async function handleJoinEvent(sock, id, participants) {
                     )
                 );
             } catch {}
+
             const mention = lidToMention([
                 metaParticipant?.phoneNumber,
                 metaParticipant?.id,
@@ -85,16 +101,16 @@ async function handleJoinEvent(sock, id, participants) {
                     hour12: true
                 });
 
-                finalMessage = `╭╼━≪•𝙽𝙴𝚆 𝙼𝙴𝙼𝙱𝙴𝚁•≫━╾╮\n┃𝚆𝙴𝙻𝙲𝙾𝙼𝙴: ${mentionTag} 👋\n┃Member count: #${groupMetadata.participants.length}\n┃𝚃𝙸𝙼𝙴: ${timeString}⏰\n╰━━━━━━━━━━━━━━━╯\n\n*${mentionTag}* Welcome to *${groupName}*! 🎉\n*Group 𝙳𝙴𝚂𝙲𝚁𝙸𝙿𝚃𝙸𝙾𝙽*\n${groupDesc}\n\n> *ᴘᴏᴡᴇʀᴇᴅ ʙʏ Knight Bot*`;
+                finalMessage = `╭╼━≪•𝙽𝙴𝚆 𝙼𝙴𝙼𝙱𝙴𝚁•≫━╾╮\n┃𝚆𝙴𝙻𝙲𝙾𝙼𝙴: ${mentionTag} 👋\n┃Member count: #${groupMetadata.participants.length}\n┃𝚃𝙸𝙼𝙴: ${timeString}⏰\n╰━━━━━━━━━━━━━━━╯\n\n*${mentionTag}* Welcome to *${groupName}*! 🎉\n*Group 𝙳𝙴𝚂𝙲𝚁𝙸𝙿𝚃𝙸𝙾𝙽*\n${groupDesc}\n\n${brandFooter}`;
             }
 
             try {
-                let profilePicUrl = `https://img.pyrocdn.com/dbKUgahg.png`;
+                let profilePicUrl = 'https://img.pyrocdn.com/dbKUgahg.png';
                 try {
                     const profilePic = await sock.profilePictureUrl(mentionJid, 'image');
                     if (profilePic) profilePicUrl = profilePic;
                 } catch {
-                    console.log('Could not fetch profile picture, using default');
+                    console.log(`[${config.BOT_NAME || 'EW,R HASAN'}] Could not fetch profile picture, using default`);
                 }
 
                 const apiUrl = `https://api.some-random-api.com/welcome/img/2/gaming3?type=join&textcolor=green&username=${encodeURIComponent(displayName)}&guildName=${encodeURIComponent(groupName)}&memberCount=${groupMetadata.participants.length}&avatar=${encodeURIComponent(profilePicUrl)}`;
@@ -111,7 +127,7 @@ async function handleJoinEvent(sock, id, participants) {
                     continue;
                 }
             } catch {
-                console.log('Image generation failed, falling back to text');
+                console.log(`[${config.BOT_NAME || 'EW,R HASAN'}] Image generation failed, falling back to text`);
             }
 
             await sock.sendMessage(id, {
@@ -120,7 +136,7 @@ async function handleJoinEvent(sock, id, participants) {
                 ...channelInfo
             });
         } catch (error) {
-            console.error('Error sending welcome message:', error);
+            console.error(`[${config.BOT_NAME || 'EW,R HASAN'}] Error sending welcome message:`, error);
             const ids = resolveParticipantIds(participant);
             const mention = lidToMention(ids);
             const mentionJid = mention.jid || ids[0];
@@ -134,7 +150,7 @@ async function handleJoinEvent(sock, id, participants) {
                     .replace(/{group}/g, groupName)
                     .replace(/{description}/g, groupDesc);
             } else {
-                fallbackMessage = `Welcome @${displayName} to ${groupName}! 🎉`;
+                fallbackMessage = `Welcome @${displayName} to ${groupName}! 🎉\n${brandFooter}`;
             }
 
             await sock.sendMessage(id, {
