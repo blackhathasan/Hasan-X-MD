@@ -1,6 +1,15 @@
+/**
+ * EW,R HASAN - Group Warn & Auto-Kick Command Module
+ * Owner: 𝗕𝗛- 𝗛𝗔𝗦𝗔𝗡 𝗫 -𝗠𝗗2.0
+ */
 const fs = require('fs');
 const path = require('path');
 const isAdmin = require('../lib/isAdmin');
+const { channelInfo } = require('../lib/messageConfig');
+const { lidToMention } = require('../lib/jidHelper');
+const config = require('../config');
+
+const WARN_LIMIT = Number(config.WARN_COUNT) || 3;
 
 // Define paths
 const databaseDir = path.join(process.cwd(), 'data');
@@ -8,144 +17,171 @@ const warningsPath = path.join(databaseDir, 'warnings.json');
 
 // Initialize warnings file if it doesn't exist
 function initializeWarningsFile() {
-    // Create database directory if it doesn't exist
     if (!fs.existsSync(databaseDir)) {
         fs.mkdirSync(databaseDir, { recursive: true });
     }
-    
-    // Create warnings.json if it doesn't exist
+
     if (!fs.existsSync(warningsPath)) {
-        fs.writeFileSync(warningsPath, JSON.stringify({}), 'utf8');
+        fs.writeFileSync(warningsPath, JSON.stringify({}, null, 2), 'utf8');
     }
 }
 
 async function warnCommand(sock, chatId, senderId, mentionedJids, message) {
+    const botName = global.botname || config.BOT_NAME || 'EW,R HASAN';
+    const ownerName = global.ownername || config.OWNER_NAME || '𝗕𝗛- 𝗛𝗔𝗦𝗔𝗡 𝗫 -𝗠𝗗2.0';
+
     try {
-        // Initialize files first
         initializeWarningsFile();
 
-        // First check if it's a group
         if (!chatId.endsWith('@g.us')) {
-            await sock.sendMessage(chatId, { 
-                text: 'This command can only be used in groups!'
-            });
+            await sock.sendMessage(chatId, {
+                text: 'This command can only be used in groups!',
+                ...channelInfo
+            }, { quoted: message });
             return;
         }
 
-        // Check admin status first
         try {
             const { isSenderAdmin, isBotAdmin } = await isAdmin(sock, chatId, senderId);
-            
+
             if (!isBotAdmin) {
-                await sock.sendMessage(chatId, { 
-                    text: '❌ Error: Please make the bot an admin first to use this command.'
-                });
+                await sock.sendMessage(chatId, {
+                    text: '❌ Error: Please make the bot an admin first to use this command.',
+                    ...channelInfo
+                }, { quoted: message });
                 return;
             }
 
             if (!isSenderAdmin) {
-                await sock.sendMessage(chatId, { 
-                    text: '❌ Error: Only group admins can use the warn command.'
-                });
+                await sock.sendMessage(chatId, {
+                    text: '❌ Error: Only group admins can use the warn command.',
+                    ...channelInfo
+                }, { quoted: message });
                 return;
             }
         } catch (adminError) {
-            console.error('Error checking admin status:', adminError);
-            await sock.sendMessage(chatId, { 
-                text: '❌ Error: Please make sure the bot is an admin of this group.'
-            });
+            console.error(`[${botName}] Error checking admin status:`, adminError);
+            await sock.sendMessage(chatId, {
+                text: '❌ Error: Please make sure the bot is an admin of this group.',
+                ...channelInfo
+            }, { quoted: message });
             return;
         }
+
+        const contextInfo =
+            message.message?.extendedTextMessage?.contextInfo ||
+            message.message?.imageMessage?.contextInfo ||
+            message.message?.videoMessage?.contextInfo ||
+            {};
 
         let userToWarn;
-        
-        // Check for mentioned users
-        if (mentionedJids && mentionedJids.length > 0) {
+
+        if (Array.isArray(mentionedJids) && mentionedJids.length > 0) {
             userToWarn = mentionedJids[0];
+        } else if (Array.isArray(contextInfo.mentionedJid) && contextInfo.mentionedJid.length > 0) {
+            userToWarn = contextInfo.mentionedJid[0];
+        } else if (contextInfo.participant) {
+            userToWarn = contextInfo.participant;
         }
-        // Check for replied message
-        else if (message.message?.extendedTextMessage?.contextInfo?.participant) {
-            userToWarn = message.message.extendedTextMessage.contextInfo.participant;
-        }
-        
+
         if (!userToWarn) {
-            await sock.sendMessage(chatId, { 
-                text: '❌ Error: Please mention the user or reply to their message to warn!'
-            });
+            await sock.sendMessage(chatId, {
+                text: '❌ Error: Please mention the user or reply to their message to warn!',
+                ...channelInfo
+            }, { quoted: message });
             return;
         }
 
-        // Add delay to avoid rate limiting
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        await new Promise((resolve) => setTimeout(resolve, 1000));
 
         try {
-            // Read warnings, create empty object if file is empty
             let warnings = {};
             try {
-                warnings = JSON.parse(fs.readFileSync(warningsPath, 'utf8'));
-            } catch (error) {
+                const raw = fs.readFileSync(warningsPath, 'utf8').trim();
+                warnings = raw ? JSON.parse(raw) : {};
+            } catch {
                 warnings = {};
             }
 
-            // Initialize nested objects if they don't exist
-            if (!warnings[chatId]) warnings[chatId] = {};
-            if (!warnings[chatId][userToWarn]) warnings[chatId][userToWarn] = 0;
-            
+            if (!warnings[chatId] || typeof warnings[chatId] !== 'object') {
+                warnings[chatId] = {};
+            }
+            if (typeof warnings[chatId][userToWarn] !== 'number') {
+                warnings[chatId][userToWarn] = 0;
+            }
+
             warnings[chatId][userToWarn]++;
-            fs.writeFileSync(warningsPath, JSON.stringify(warnings, null, 2));
+            fs.writeFileSync(warningsPath, JSON.stringify(warnings, null, 2), 'utf8');
 
-            const warningMessage = `*『 WARNING ALERT 』*\n\n` +
-                `👤 *Warned User:* @${userToWarn.split('@')[0]}\n` +
-                `⚠️ *Warning Count:* ${warnings[chatId][userToWarn]}/3\n` +
-                `👑 *Warned By:* @${senderId.split('@')[0]}\n\n` +
-                `📅 *Date:* ${new Date().toLocaleString()}`;
+            const targetMention = lidToMention([userToWarn]);
+            const targetJid = targetMention.jid || userToWarn;
+            const targetTag = targetMention.text || `@${String(userToWarn).split('@')[0].split(':')[0]}`;
 
-            await sock.sendMessage(chatId, { 
+            const actorMention = lidToMention([senderId]);
+            const actorJid = actorMention.jid || senderId;
+            const actorTag = actorMention.text || `@${String(senderId).split('@')[0].split(':')[0]}`;
+
+            const mentions = [...new Set([targetJid, actorJid].filter(Boolean))];
+
+            const warningMessage =
+                `*『 WARNING ALERT 』*\n\n` +
+                `👤 *Warned User:* ${targetTag}\n` +
+                `⚠️ *Warning Count:* ${warnings[chatId][userToWarn]}/${WARN_LIMIT}\n` +
+                `👑 *Warned By:* ${actorTag}\n\n` +
+                `📅 *Date:* ${new Date().toLocaleString()}\n\n` +
+                `⚡ *${botName} • ${ownerName}*`;
+
+            await sock.sendMessage(chatId, {
                 text: warningMessage,
-                mentions: [userToWarn, senderId]
+                mentions,
+                ...channelInfo
             });
 
-            // Auto-kick after 3 warnings
-            if (warnings[chatId][userToWarn] >= 3) {
-                // Add delay to avoid rate limiting
-                await new Promise(resolve => setTimeout(resolve, 1000));
+            if (warnings[chatId][userToWarn] >= WARN_LIMIT) {
+                await new Promise((resolve) => setTimeout(resolve, 1000));
 
-                await sock.groupParticipantsUpdate(chatId, [userToWarn], "remove");
+                await sock.groupParticipantsUpdate(chatId, [userToWarn], 'remove');
                 delete warnings[chatId][userToWarn];
-                fs.writeFileSync(warningsPath, JSON.stringify(warnings, null, 2));
-                
-                const kickMessage = `*『 AUTO-KICK 』*\n\n` +
-                    `@${userToWarn.split('@')[0]} has been removed from the group after receiving 3 warnings! ⚠️`;
+                fs.writeFileSync(warningsPath, JSON.stringify(warnings, null, 2), 'utf8');
 
-                await sock.sendMessage(chatId, { 
+                const kickMessage =
+                    `*『 AUTO-KICK 』*\n\n` +
+                    `${targetTag} has been removed from the group after receiving ${WARN_LIMIT} warnings! ⚠️\n\n` +
+                    `⚡ *${botName} • ${ownerName}*`;
+
+                await sock.sendMessage(chatId, {
                     text: kickMessage,
-                    mentions: [userToWarn]
+                    mentions: [targetJid],
+                    ...channelInfo
                 });
             }
         } catch (error) {
-            console.error('Error in warn command:', error);
-            await sock.sendMessage(chatId, { 
-                text: '❌ Failed to warn user!'
-            });
+            console.error(`[${botName}] Error in warn command:`, error);
+            await sock.sendMessage(chatId, {
+                text: '❌ Failed to warn user!',
+                ...channelInfo
+            }, { quoted: message });
         }
     } catch (error) {
-        console.error('Error in warn command:', error);
-        if (error.data === 429) {
-            await new Promise(resolve => setTimeout(resolve, 2000));
+        console.error(`[${botName}] Error in warn command:`, error);
+        if (error?.data === 429) {
+            await new Promise((resolve) => setTimeout(resolve, 2000));
             try {
-                await sock.sendMessage(chatId, { 
-                    text: '❌ Rate limit reached. Please try again in a few seconds.'
+                await sock.sendMessage(chatId, {
+                    text: '❌ Rate limit reached. Please try again in a few seconds.',
+                    ...channelInfo
                 });
             } catch (retryError) {
-                console.error('Error sending retry message:', retryError);
+                console.error(`[${botName}] Error sending retry message:`, retryError);
             }
         } else {
             try {
-                await sock.sendMessage(chatId, { 
-                    text: '❌ Failed to warn user. Make sure the bot is admin and has sufficient permissions.'
+                await sock.sendMessage(chatId, {
+                    text: '❌ Failed to warn user. Make sure the bot is admin and has sufficient permissions.',
+                    ...channelInfo
                 });
             } catch (sendError) {
-                console.error('Error sending error message:', sendError);
+                console.error(`[${botName}] Error sending error message:`, sendError);
             }
         }
     }
