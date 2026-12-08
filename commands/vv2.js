@@ -1,15 +1,38 @@
+/**
+ * EW,R HASAN - View-Once to DM Command Module
+ * Owner: 𝗕𝗛- 𝗛𝗔𝗦𝗔𝗡 𝗫 -𝗠𝗗2.0
+ */
 const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const { channelInfo } = require('../lib/messageConfig');
+const { buildComparableIds } = require('../lib/jidHelper');
+const config = require('../config');
+
+function normalizeUserJid(jid) {
+  if (!jid) return '';
+  const str = String(jid).trim();
+  if (str.endsWith('@lid')) {
+    return str.replace(/:\d+@lid$/, '@lid');
+  }
+  const num = str.split('@')[0].split(':')[0];
+  return num ? `${num}@s.whatsapp.net` : str.replace(/:\d+@/, '@');
+}
 
 function dmJid(message, senderId) {
-  let jid = senderId || message.key.participant || message.key.remoteJid || '';
+  let jid = senderId || message?.key?.participant || message?.key?.remoteJid || '';
   if (String(jid).endsWith('@g.us')) {
-    jid = message.key.participant || '';
+    jid = message?.key?.participant || senderId || '';
   }
-  return String(jid).replace(/:\d+@/, '@');
+  const candidates = buildComparableIds(jid);
+  const sNet = candidates.find((c) => c.endsWith('@s.whatsapp.net'));
+  const lid = candidates.find((c) => c.endsWith('@lid'));
+  return normalizeUserJid(sNet || lid || jid);
 }
 
 async function vv2Command(sock, chatId, message, senderId) {
-  const fail = (text) => sock.sendMessage(chatId, { text }, { quoted: message });
+  const botName = global.botname || config.BOT_NAME || 'EW,R HASAN';
+  const ownerName = global.ownername || config.OWNER_NAME || '𝗕𝗛- 𝗛𝗔𝗦𝗔𝗡 𝗫 -𝗠𝗗2.0';
+  const fail = (text) =>
+    sock.sendMessage(chatId, { text: `${text}\n\n⚡ *${botName} • ${ownerName}*`, ...channelInfo }, { quoted: message });
 
   try {
     const ctx =
@@ -60,7 +83,7 @@ async function vv2Command(sock, chatId, message, senderId) {
       mtype = 'audioMessage';
     }
 
-    if (!actualMsg || !mtype) {
+    if (!actualMsg || !mtype || !actualMsg[mtype]) {
       return fail('❌ Unsupported view-once message type.');
     }
 
@@ -78,20 +101,28 @@ async function vv2Command(sock, chatId, message, senderId) {
       buffer = Buffer.concat([buffer, chunk]);
     }
 
-    const caption = actualMsg[mtype]?.caption || '';
+    const rawCaption = actualMsg[mtype]?.caption || '';
+    const caption = rawCaption
+      ? `${rawCaption}\n\n⚡ *${botName} • ${ownerName}*`
+      : `⚡ *${botName} • ${ownerName}*`;
+
     const payload = /video/.test(mtype)
-      ? { video: buffer, caption, mimetype: 'video/mp4' }
+      ? { video: buffer, caption, mimetype: 'video/mp4', ...channelInfo }
       : /image/.test(mtype)
-        ? { image: buffer, caption, mimetype: 'image/jpeg' }
-        : { audio: buffer, ptt: true, mimetype: 'audio/ogg; codecs=opus' };
+        ? { image: buffer, caption, mimetype: 'image/jpeg', ...channelInfo }
+        : { audio: buffer, ptt: true, mimetype: 'audio/ogg; codecs=opus', ...channelInfo };
 
     await sock.sendMessage(dest, payload);
 
     if (dest !== chatId) {
-      await sock.sendMessage(chatId, { text: '✅ Sent to your DM.' }, { quoted: message });
+      await sock.sendMessage(
+        chatId,
+        { text: `✅ Sent to your DM.\n\n⚡ *${botName} • ${ownerName}*`, ...channelInfo },
+        { quoted: message }
+      );
     }
   } catch (error) {
-    console.error('[vv2]', error?.message || error);
+    console.error(`[${botName} - vv2]`, error?.message || error);
     await fail('❌ Error processing view-once message: ' + (error.message || 'Unknown error'));
   }
 }
