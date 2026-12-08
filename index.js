@@ -1,14 +1,10 @@
 /**
- * Knight Bot - A WhatsApp Bot
- * Copyright (c) 2024 Professor
- * 
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the MIT License.
- * 
- * Credits:
- * - Baileys Library by @adiwajshing
- * - Pair Code implementation inspired by TechGod143 & DGXEON
+ * EW,R HASAN - WhatsApp Bot
+ * Owner: 𝗕𝗛- 𝗛𝗔𝗦𝗔𝗡 𝗫 -𝗠𝗗2.0
+ *
+ * Built with Baileys (@whiskeysockets/baileys)
  */
+const config = require('./config')
 require('./settings')
 const { Boom } = require('@hapi/boom')
 const fs = require('fs')
@@ -43,7 +39,7 @@ const pino = require("pino")
 const readline = require("readline")
 const { parsePhoneNumber } = require("libphonenumber-js")
 const { PHONENUMBER_MCC } = require('@whiskeysockets/baileys/lib/Utils/generics')
-const { rmSync, existsSync } = require('fs')
+const { rmSync, existsSync, mkdirSync, writeFileSync } = require('fs')
 const { join } = require('path')
 
 // Import lightweight store
@@ -71,13 +67,55 @@ setInterval(() => {
     }
 }, 30_000) // check every 30 seconds
 
-let phoneNumber = "911234567890"
-let owner = JSON.parse(fs.readFileSync('./data/owner.json'))
+let phoneNumber = config.OWNER_NUMBER || "8801917467156"
+let owner = []
+try {
+    owner = JSON.parse(fs.readFileSync('./data/owner.json'))
+} catch {
+    owner = [phoneNumber]
+}
 
-global.botname = "KNIGHT BOT"
+global.botname = config.BOT_NAME || "EW,R HASAN"
+global.ownername = config.OWNER_NAME || "𝗕𝗛- 𝗛𝗔𝗦𝗔𝗡 𝗫 -𝗠𝗗2.0"
+global.prefix = config.PREFIX || "."
+global.botmode = (config.MODE || "public").toLowerCase()
 global.themeemoji = "•"
 const pairingCode = !!phoneNumber || process.argv.includes("--pairing-code")
 const useMobile = process.argv.includes("--mobile")
+
+// Restore session creds if SESSION_ID is provided
+function restoreSessionFromEnv() {
+    const rawSession = (config.SESSION_ID || '').trim()
+    if (!rawSession) return
+    const sessionDir = path.join(__dirname, 'session')
+    const credsPath = path.join(sessionDir, 'creds.json')
+    if (existsSync(credsPath)) return
+    try {
+        if (!existsSync(sessionDir)) mkdirSync(sessionDir, { recursive: true })
+        const decoded = rawSession.includes('{')
+            ? rawSession
+            : Buffer.from(rawSession, 'base64').toString('utf8')
+        JSON.parse(decoded)
+        writeFileSync(credsPath, decoded)
+        console.log(chalk.green('✅ Session restored from SESSION_ID'))
+    } catch (err) {
+        console.error('⚠️ Failed to restore SESSION_ID:', err.message)
+    }
+}
+
+// Optional Telegram pairing/notification helper
+async function sendTelegramNotice(text) {
+    if (!config.TG_BOT_TOKEN || !config.TG_CHAT_ID) return
+    try {
+        await axios.post(`https://api.telegram.org/bot${config.TG_BOT_TOKEN}/sendMessage`, {
+            chat_id: config.TG_CHAT_ID,
+            text,
+            disable_web_page_preview: false
+        })
+    } catch (err) {
+        console.error('⚠️ Telegram notice error:', err.message)
+    }
+}
 
 // Only create readline interface if we're in an interactive environment
 const rl = process.stdin.isTTY ? readline.createInterface({ input: process.stdin, output: process.stdout }) : null
@@ -85,14 +123,15 @@ const question = (text) => {
     if (rl) {
         return new Promise((resolve) => rl.question(text, resolve))
     } else {
-        // In non-interactive environment, use ownerNumber from settings
-        return Promise.resolve(settings.ownerNumber || phoneNumber)
+        // In non-interactive environment, use ownerNumber from config/settings
+        return Promise.resolve(config.OWNER_NUMBER || settings.ownerNumber || phoneNumber)
     }
 }
 
 
 async function startXeonBotInc() {
     try {
+        restoreSessionFromEnv()
         let { version, isLatest } = await fetchLatestBaileysVersion()
         const { state, saveCreds } = await useMultiFileAuthState(`./session`)
         const msgRetryCounterCache = new NodeCache()
@@ -164,16 +203,7 @@ async function startXeonBotInc() {
                 // Only try to send error message if we have a valid chatId
                 if (mek.key && mek.key.remoteJid) {
                     await XeonBotInc.sendMessage(mek.key.remoteJid, {
-                        text: '❌ An error occurred while processing your message.',
-                        contextInfo: {
-                            forwardingScore: 1,
-                            isForwarded: true,
-                            forwardedNewsletterMessageInfo: {
-                                newsletterJid: '120363161513685998@newsletter',
-                                newsletterName: 'KnightBot MD',
-                                serverMessageId: -1
-                            }
-                        }
+                        text: `❌ An error occurred while processing your message.\n\n⚡ ${global.botname}`
                     }).catch(console.error);
                 }
             }
@@ -216,37 +246,45 @@ async function startXeonBotInc() {
         return (withoutContact ? '' : v.name) || v.subject || v.verifiedName || PhoneNumber('+' + jid.replace('@s.whatsapp.net', '')).getNumber('international')
     }
 
-    XeonBotInc.public = true
+    XeonBotInc.public = (global.botmode || 'public') !== 'private'
 
     XeonBotInc.serializeM = (m) => smsg(XeonBotInc, m, store)
 
-    // Handle pairing code
+    // Handle pairing code via Telegram pairing group / terminal
     if (pairingCode && !XeonBotInc.authState.creds.registered) {
         if (useMobile) throw new Error('Cannot use pairing code with mobile api')
 
-        let phoneNumber
+        let targetNumber
         if (!!global.phoneNumber) {
-            phoneNumber = global.phoneNumber
+            targetNumber = global.phoneNumber
         } else {
-            phoneNumber = await question(chalk.bgBlack(chalk.greenBright(`Please type your WhatsApp number 😍\nFormat: 6281376552730 (without + or spaces) : `)))
+            targetNumber = await question(chalk.bgBlack(chalk.greenBright(`Please type your WhatsApp number 😍\nFormat: ${phoneNumber} (without + or spaces) : `)))
         }
 
         // Clean the phone number - remove any non-digit characters
-        phoneNumber = phoneNumber.replace(/[^0-9]/g, '')
+        targetNumber = targetNumber.replace(/[^0-9]/g, '')
 
         // Validate the phone number using awesome-phonenumber
         const pn = require('awesome-phonenumber');
-        if (!pn('+' + phoneNumber).isValid()) {
-            console.log(chalk.red('Invalid phone number. Please enter your full international number (e.g., 15551234567 for US, 447911123456 for UK, etc.) without + or spaces.'));
+        if (!pn('+' + targetNumber).isValid()) {
+            console.log(chalk.red('Invalid phone number. Please enter your full international number (e.g., 8801917467156) without + or spaces.'));
             process.exit(1);
         }
 
         setTimeout(async () => {
             try {
-                let code = await XeonBotInc.requestPairingCode(phoneNumber)
+                let code = await XeonBotInc.requestPairingCode(targetNumber)
                 code = code?.match(/.{1,4}/g)?.join("-") || code
                 console.log(chalk.black(chalk.bgGreen(`Your Pairing Code : `)), chalk.black(chalk.white(code)))
                 console.log(chalk.yellow(`\nPlease enter this code in your WhatsApp app:\n1. Open WhatsApp\n2. Go to Settings > Linked Devices\n3. Tap "Link a Device"\n4. Enter the code shown above`))
+                console.log(chalk.cyan(`📲 Telegram Pairing Group: ${config.TG_GROUP_LINK}`))
+                await sendTelegramNotice(
+                    `🤖 *${global.botname}* Pairing Code Generated\n\n` +
+                    `📱 Number: +${targetNumber}\n` +
+                    `🔑 Code: *${code}*\n` +
+                    `👑 Owner: ${global.ownername}\n` +
+                    `🔗 Pair Group: ${config.TG_GROUP_LINK}`
+                )
             } catch (error) {
                 console.error('Error requesting pairing code:', error)
                 console.log(chalk.red('Failed to get pairing code. Please check your phone number and try again.'))
@@ -273,29 +311,20 @@ async function startXeonBotInc() {
             try {
                 const botNumber = XeonBotInc.user.id.split(':')[0] + '@s.whatsapp.net';
                 await XeonBotInc.sendMessage(botNumber, {
-                    text: `🤖 Bot Connected Successfully!\n\n⏰ Time: ${new Date().toLocaleString()}\n✅ Status: Online and Ready!\n\n✅Make sure to join below channel`,
-                    contextInfo: {
-                        forwardingScore: 1,
-                        isForwarded: true,
-                        forwardedNewsletterMessageInfo: {
-                            newsletterJid: '120363161513685998@newsletter',
-                            newsletterName: 'KnightBot MD',
-                            serverMessageId: -1
-                        }
-                    }
+                    text: `🤖 *${global.botname}* Connected Successfully!\n\n👑 Owner: ${global.ownername}\n⏰ Time: ${new Date().toLocaleString()}\n✅ Status: Online and Ready!\n📲 TG Pair Group: ${config.TG_GROUP_LINK}`
                 });
             } catch (error) {
                 console.error('Error sending connection message:', error.message)
             }
 
             await delay(1999)
-            console.log(chalk.yellow(`\n\n                  ${chalk.bold.blue(`[ ${global.botname || 'KNIGHT BOT'} ]`)}\n\n`))
+            console.log(chalk.yellow(`\n\n                  ${chalk.bold.blue(`[ ${global.botname} ]`)}\n\n`))
             console.log(chalk.cyan(`< ================================================== >`))
-            console.log(chalk.magenta(`\n${global.themeemoji || '•'} YT CHANNEL: MR UNIQUE HACKER`))
-            console.log(chalk.magenta(`${global.themeemoji || '•'} GITHUB: mrunqiuehacker`))
-            console.log(chalk.magenta(`${global.themeemoji || '•'} WA NUMBER: ${owner}`))
-            console.log(chalk.magenta(`${global.themeemoji || '•'} CREDIT: MR UNIQUE HACKER`))
-            console.log(chalk.green(`${global.themeemoji || '•'} 🤖 Bot Connected Successfully! ✅`))
+            console.log(chalk.magenta(`\n${global.themeemoji} BOT NAME: ${global.botname}`))
+            console.log(chalk.magenta(`${global.themeemoji} OWNER: ${global.ownername}`))
+            console.log(chalk.magenta(`${global.themeemoji} WA NUMBER: ${phoneNumber}`))
+            console.log(chalk.magenta(`${global.themeemoji} TG PAIR GROUP: ${config.TG_GROUP_LINK}`))
+            console.log(chalk.green(`${global.themeemoji} 🤖 Bot Connected Successfully! ✅`))
             console.log(chalk.blue(`Bot Version: ${settings.version}`))
         }
         
