@@ -1,4 +1,4 @@
-# HASAN X-MD
+# HASAN X-MD BOT
 
 WhatsApp MD bot — pairing website se connect karo, phir `.menu` bhejo.
 
