@@ -1,0 +1,1044 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05010f">
+<link rel="icon" href="https://kommodo.ai/i/bISjp7aY5Z3HLDZosWVz">
+<title>{{BOT_NAME}} — WhatsApp Pairing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<noscript><style>.reveal{opacity:1!important;transform:none!important}</style></noscript>
+<style>
+:root{
+  --void:#05010f; --void2:#0b0221;
+  --magenta:#ff2ea6; --violet:#8b3dff; --cyan:#00e5ff; --volt:#ffe93d;
+  --bone:#f4f0ff; --muted:#b9a8e8;
+  --panel:rgba(16,6,38,.62); --line:rgba(139,61,255,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;scroll-padding-top:12px}
+html,body{min-height:100%}
+body{
+  margin:0;color:var(--bone);
+  font-family:Rajdhani,system-ui,sans-serif;
+  background:radial-gradient(130% 100% at 50% 0%,#1a0538 0%,var(--void2) 48%,var(--void) 100%);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  overflow-x:hidden;
+}
+
+/* ===== VFX background: neon aurora + energy grid + light streaks + particles ===== */
+.aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.aurora i{position:absolute;border-radius:50%;filter:blur(70px);will-change:transform}
+.aurora .a1{width:74vmax;height:74vmax;left:-24vmax;top:-36vmax;opacity:.5;
+  background:radial-gradient(circle,rgba(255,46,166,.6),rgba(255,46,166,.16) 48%,transparent 70%);
+  animation:drift1 22s ease-in-out infinite alternate}
+.aurora .a2{width:68vmax;height:68vmax;right:-26vmax;top:4vmax;opacity:.48;
+  background:radial-gradient(circle,rgba(0,229,255,.5),rgba(0,120,255,.15) 50%,transparent 70%);
+  animation:drift2 28s ease-in-out infinite alternate}
+.aurora .a3{width:60vmax;height:60vmax;left:14vmax;bottom:-38vmax;opacity:.42;
+  background:radial-gradient(circle,rgba(139,61,255,.58),rgba(80,20,200,.16) 50%,transparent 70%);
+  animation:drift1 34s ease-in-out infinite alternate-reverse}
+@keyframes drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(7vmax,5vmax) scale(1.14)}}
+@keyframes drift2{from{transform:translate(0,0) scale(1.1)}to{transform:translate(-6vmax,7vmax) scale(.94)}}
+.gridfx{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background:
+    linear-gradient(rgba(139,61,255,.13) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,229,255,.10) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(90% 70% at 50% 30%,#000 30%,transparent 78%);
+          mask-image:radial-gradient(90% 70% at 50% 30%,#000 30%,transparent 78%)}
+.streaks{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.streaks i{position:absolute;top:-20%;width:2px;height:46vh;border-radius:99px;opacity:0;
+  background:linear-gradient(180deg,transparent,var(--cyan),transparent);
+  filter:drop-shadow(0 0 8px var(--cyan));transform:rotate(18deg);
+  animation:streak 5.5s linear infinite}
+.streaks i:nth-child(1){left:12%;animation-delay:.4s}
+.streaks i:nth-child(2){left:34%;animation-delay:2.1s;background:linear-gradient(180deg,transparent,var(--magenta),transparent);filter:drop-shadow(0 0 8px var(--magenta))}
+.streaks i:nth-child(3){left:58%;animation-delay:1.2s}
+.streaks i:nth-child(4){left:79%;animation-delay:3.4s;background:linear-gradient(180deg,transparent,var(--violet),transparent);filter:drop-shadow(0 0 8px var(--violet))}
+.streaks i:nth-child(5){left:92%;animation-delay:4.6s}
+@keyframes streak{0%{transform:rotate(18deg) translateY(-60vh);opacity:0}
+  12%{opacity:.85}55%{opacity:.85}100%{transform:rotate(18deg) translateY(150vh);opacity:0}}
+#particles{position:fixed;inset:0;z-index:1;pointer-events:none}
+.vignette{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(95% 80% at 50% 36%,transparent 50%,rgba(2,0,10,.66) 100%)}
+
+/* ===== Hero: owner image in a spinning energy ring ===== */
+.stage{position:relative;z-index:2;min-height:100dvh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:18px;
+  padding:28px 16px 30px;padding-top:max(28px,env(safe-area-inset-top,0px));
+  perspective:1200px}
+.hero{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;width:100%}
+.avatar-wrap{position:relative;width:152px;height:152px;animation:heroIn .9s cubic-bezier(.22,1,.36,1) both}
+.avatar-wrap .ring{position:absolute;inset:-7px;border-radius:50%;
+  background:conic-gradient(from 0deg,var(--magenta),var(--violet),var(--cyan),transparent 62%,var(--magenta));
+  animation:spin 3.6s linear infinite;
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+          mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+  filter:drop-shadow(0 0 12px rgba(255,46,166,.75))}
+.avatar-wrap .ring2{position:absolute;inset:-16px;border-radius:50%;
+  border:2px dashed rgba(0,229,255,.55);animation:spinRev 14s linear infinite;
+  filter:drop-shadow(0 0 8px rgba(0,229,255,.6))}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinRev{to{transform:rotate(-360deg)}}
+.avatar{position:absolute;inset:0;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  background:radial-gradient(circle at 34% 28%,#3d1178,#160536 70%);
+  border:2px solid rgba(255,255,255,.35);
+  box-shadow:0 0 0 4px rgba(139,61,255,.35),0 0 44px rgba(255,46,166,.55),
+             0 0 96px rgba(0,229,255,.35),0 26px 50px rgba(0,0,0,.65)}
+.avatar .mono{font-family:Orbitron,system-ui,sans-serif;font-weight:900;font-size:58px;color:#fff;
+  text-shadow:0 0 18px var(--magenta),0 0 42px var(--violet)}
+.avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.avatar-wrap .online{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);z-index:2;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;
+  font-size:11px;font-weight:700;letter-spacing:.3em;text-indent:.1em;color:#d8fff4;
+  background:rgba(4,20,16,.88);border:1px solid rgba(45,255,154,.65);border-radius:99px;padding:5px 13px 5px 11px;
+  box-shadow:0 0 18px rgba(45,255,154,.45)}
+.avatar-wrap .online i{width:8px;height:8px;border-radius:50%;background:#2dff9a;
+  box-shadow:0 0 10px #2dff9a;animation:pulse 1.6s infinite}
+.hero-title{margin:8px 0 0;font-family:Orbitron,system-ui,sans-serif;font-weight:900;
+  font-size:clamp(32px,9.6vw,56px);letter-spacing:.06em;line-height:1.08;text-wrap:balance;
+  background:linear-gradient(92deg,#fff 2%,#ffd7f2 22%,var(--magenta) 46%,var(--violet) 68%,var(--cyan) 98%);
+  background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 3px 2px rgba(0,0,0,.8)) drop-shadow(-2px 0 10px rgba(255,46,166,.55)) drop-shadow(2px 0 10px rgba(0,229,255,.55));
+  animation:heroIn .9s cubic-bezier(.22,1,.36,1) .1s both,titleFlow 6s ease-in-out infinite alternate}
+@keyframes titleFlow{from{background-position:0% 50%}to{background-position:100% 50%}}
+.hero-tag{margin:0;font-size:12.5px;font-weight:700;letter-spacing:.34em;text-indent:.34em;color:var(--cyan);
+  text-shadow:0 1px 8px rgba(0,0,0,.9),0 0 16px rgba(0,229,255,.65);
+  animation:heroIn .9s cubic-bezier(.22,1,.36,1) .2s both}
+@keyframes heroIn{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+
+/* Smooth reveal on scroll (transform + opacity only) */
+.reveal{opacity:0;transform:translateY(28px);
+  transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}
+.reveal.in{opacity:1;transform:none}
+
+.card-float{width:min(92vw,430px);animation:floaty 7s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
+.scroll-cue{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);
+  text-decoration:none;font-size:12px;font-weight:700;letter-spacing:.34em;text-indent:.34em;
+  text-shadow:0 1px 8px rgba(0,0,0,.9)}
+.scroll-cue i{width:9px;height:9px;border-right:2px solid var(--magenta);border-bottom:2px solid var(--magenta);
+  transform:rotate(45deg);animation:cue 1.9s ease-in-out infinite;filter:drop-shadow(0 0 6px var(--magenta))}
+@keyframes cue{0%,100%{transform:rotate(45deg) translate(0,0);opacity:.45}50%{transform:rotate(45deg) translate(4px,4px);opacity:1}}
+
+/* ===== Glassmorphism VFX pairing card ===== */
+.card{
+  position:relative;border-radius:26px;padding:26px 24px 20px;text-align:center;overflow:hidden;
+  background:linear-gradient(165deg,rgba(255,46,166,.14),rgba(20,6,48,.66) 42%,rgba(0,229,255,.10));
+  border:1px solid rgba(255,120,220,.55);
+  -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+  box-shadow:0 0 0 1px rgba(80,20,160,.4),0 26px 60px rgba(0,0,0,.65),
+             0 0 44px rgba(255,46,166,.38),0 0 110px rgba(139,61,255,.34),
+             inset 0 1px 0 rgba(255,255,255,.35),inset 0 -22px 40px rgba(30,4,70,.35);
+  transform-style:preserve-3d;will-change:transform;
+}
+.card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;pointer-events:none;
+  background:linear-gradient(90deg,var(--magenta),var(--violet),var(--cyan),var(--magenta));
+  background-size:220% 100%;animation:titleFlow 4s linear infinite alternate;
+  box-shadow:0 0 16px rgba(255,46,166,.8)}
+.card::after{content:"";position:absolute;inset:0;border-radius:26px;pointer-events:none;
+  background:linear-gradient(118deg,rgba(255,255,255,.13),transparent 36%)}
+.card>*{position:relative;z-index:1;transform:translateZ(30px)}
+
+.brand h1{margin:0;font-family:Orbitron,system-ui,sans-serif;font-weight:900;
+  font-size:clamp(23px,6.6vw,30px);letter-spacing:.08em;line-height:1.15;text-wrap:balance;
+  background:linear-gradient(92deg,#fff,var(--magenta) 48%,var(--cyan));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.8)) drop-shadow(0 0 16px rgba(255,46,166,.5))}
+.brand p{margin:7px 0 0;font-size:12px;font-weight:700;letter-spacing:.52em;text-indent:.52em;color:var(--cyan);
+  text-shadow:0 1px 8px rgba(0,0,0,.9),0 0 16px rgba(0,229,255,.6)}
+.divider{display:flex;align-items:center;gap:10px;margin:17px 6px 4px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,46,166,.8))}
+.divider::after{background:linear-gradient(90deg,rgba(0,229,255,.8),transparent)}
+.divider i{width:7px;height:7px;background:var(--volt);transform:rotate(45deg);
+  box-shadow:0 0 12px rgba(255,233,61,.95)}
+
+/* Inputs */
+.num-row{display:flex;gap:10px;margin-top:14px;text-align:left}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:11px;font-weight:700;letter-spacing:.3em;color:var(--muted);
+  text-shadow:0 1px 6px rgba(0,0,0,.95)}
+.field.cc{flex:0 0 92px}.field.num{flex:1;min-width:0}
+.cc-wrap,.num-wrap{display:flex;align-items:center;gap:2px;min-height:56px;padding:0 13px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(8,2,26,.72),rgba(18,6,44,.55));
+  border:1px solid rgba(139,61,255,.6);
+  box-shadow:inset 0 6px 14px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.12),0 10px 22px rgba(0,0,0,.4);
+  transition:border-color .2s,box-shadow .2s}
+.cc-wrap:focus-within,.num-wrap:focus-within{border-color:var(--cyan);
+  box-shadow:inset 0 6px 14px rgba(0,0,0,.6),0 0 0 3px rgba(0,229,255,.22),0 0 28px rgba(0,229,255,.5)}
+.cc-wrap span{font-size:20px;font-weight:700;color:var(--magenta);text-shadow:0 0 10px rgba(255,46,166,.8)}
+input{background:none;border:0;outline:0;color:#fff;width:100%;min-height:44px;
+  font-family:Rajdhani,sans-serif;font-weight:700;font-size:21px;letter-spacing:.12em;
+  text-shadow:0 1px 6px rgba(0,0,0,.8)}
+input::placeholder{color:rgba(185,168,232,.55);letter-spacing:.06em}
+
+/* Country auto-detect (main site wala system, isi design mein) */
+.cc-wrap .flag{font-size:20px;line-height:1}
+.field.cc{flex:0 0 118px}
+.detect-line{display:flex;align-items:center;gap:8px;margin-top:10px;min-height:20px;
+  font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-align:left;
+  text-shadow:0 1px 6px rgba(0,0,0,.95)}
+.detect-line .flag{font-size:18px;line-height:1}
+.detect-line.ok{color:#8ff0b6}.detect-line.err{color:#fda4af}
+.country-btn{width:100%;display:flex;align-items:center;gap:11px;margin-top:14px;cursor:pointer;
+  padding:11px 14px;border-radius:14px;text-align:left;color:#fff;
+  background:linear-gradient(180deg,rgba(8,2,26,.72),rgba(18,6,44,.55));
+  border:1px solid rgba(139,61,255,.6);font-family:Rajdhani,sans-serif;
+  box-shadow:inset 0 6px 14px rgba(0,0,0,.6),0 10px 22px rgba(0,0,0,.4)}
+.country-btn .flag{font-size:26px;line-height:1}
+.country-btn .cname{font-weight:700;font-size:16px;display:block;line-height:1.1}
+.country-btn .ccode{color:var(--muted);font-size:12.5px;font-weight:700;letter-spacing:.08em}
+.country-btn .chev{margin-left:auto;color:var(--muted);transition:transform .25s}
+.country-btn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.picker{display:none;margin-top:8px;border-radius:14px;overflow:hidden;text-align:left;
+  background:rgba(10,2,30,.92);border:1px solid rgba(139,61,255,.6)}
+.picker.open{display:block}
+.picker .search{padding:10px;border-bottom:1px solid rgba(139,61,255,.35)}
+.picker .search input{min-height:38px;font-size:16px;padding:0 10px;border-radius:10px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(139,61,255,.45)}
+.clist{max-height:240px;overflow:auto}
+.crow{width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;
+  background:none;border:0;color:#fff;font-family:Rajdhani,sans-serif;font-size:16px;font-weight:600;text-align:left}
+.crow:hover,.crow.sel{background:rgba(139,61,255,.22)}
+.crow .flag{font-size:21px;line-height:1}
+.crow .dial{margin-left:auto;color:var(--muted);font-weight:700}
+.crow .tick{color:#8ff0b6}
+.cempty{padding:14px;color:var(--muted);font-weight:600}
+
+/* Neon energy buttons */
+.btn{position:relative;width:100%;border:0;cursor:pointer;border-radius:16px;min-height:60px;margin-top:16px;
+  font-family:Orbitron,system-ui,sans-serif;font-weight:900;font-size:16px;letter-spacing:.2em;color:#fff;
+  text-shadow:0 1px 8px rgba(0,0,0,.55);
+  background:linear-gradient(92deg,var(--magenta),var(--violet) 52%,#0077ff);
+  background-size:200% 100%;
+  box-shadow:0 7px 0 #3d0a5e,0 20px 42px rgba(255,46,166,.45),0 0 34px rgba(139,61,255,.45),
+             inset 0 2px 0 rgba(255,255,255,.55),inset 0 -10px 20px rgba(40,0,80,.5);
+  transform:translateZ(44px);transition:transform .12s,box-shadow .12s,filter .2s,background-position .4s;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:42%;left:-60%;transform:skewX(-22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);
+  animation:shine 3s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}88%,100%{left:125%}}
+.btn:hover{filter:brightness(1.12);background-position:100% 50%;transform:translateZ(44px) scale(1.02)}
+.btn:active{transform:translateZ(44px) translateY(5px);
+  box-shadow:0 2px 0 #3d0a5e,0 12px 26px rgba(255,46,166,.45),inset 0 2px 0 rgba(255,255,255,.5)}
+.btn:disabled{opacity:.7;cursor:wait;filter:saturate(.6)}
+.btn.copy{min-height:50px;margin-top:12px;font-size:13.5px;color:#e2fbff;
+  background:linear-gradient(92deg,rgba(0,229,255,.34),rgba(0,110,255,.4));
+  border:1px solid rgba(0,229,255,.7);
+  box-shadow:0 6px 0 rgba(2,44,66,.95),0 16px 30px rgba(0,229,255,.28),inset 0 1px 0 rgba(255,255,255,.4);
+  text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.btn.copy:active{box-shadow:0 2px 0 rgba(2,44,66,.95),0 10px 20px rgba(0,229,255,.28)}
+
+/* Channel join button */
+.join-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:min(92vw,430px);
+  min-height:56px;border-radius:16px;text-decoration:none;
+  font-family:Orbitron,system-ui,sans-serif;font-weight:800;font-size:14.5px;letter-spacing:.18em;color:#eafff3;
+  background:linear-gradient(92deg,rgba(18,160,90,.5),rgba(8,90,60,.55));
+  border:1px solid rgba(45,255,154,.7);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 6px 0 rgba(3,46,28,.95),0 18px 36px rgba(18,200,120,.3),0 0 30px rgba(45,255,154,.28),
+             inset 0 1px 0 rgba(255,255,255,.35);
+  text-shadow:0 1px 8px rgba(0,0,0,.7);transition:transform .12s,filter .2s,box-shadow .12s}
+.join-btn:hover{filter:brightness(1.14)}
+.join-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(3,46,28,.95),0 10px 22px rgba(18,200,120,.3)}
+.join-btn svg{width:22px;height:22px;fill:#2dff9a;filter:drop-shadow(0 0 8px rgba(45,255,154,.8))}
+
+/* Pairing code */
+.code-zone{margin-top:18px;display:none}
+.code-zone.on{display:block;animation:zoneIn .5s cubic-bezier(.2,1.4,.3,1)}
+@keyframes zoneIn{from{opacity:0;transform:translateY(16px) rotateX(12deg)}to{opacity:1;transform:none}}
+.code-label{display:flex;justify-content:space-between;align-items:baseline;
+  font-size:11px;font-weight:700;letter-spacing:.3em;color:var(--muted);text-shadow:0 1px 6px rgba(0,0,0,.95)}
+.code-label b{color:var(--volt);font-size:16px;letter-spacing:.14em;text-shadow:0 0 12px rgba(255,233,61,.8)}
+.code-boxes{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:9px;perspective:700px}
+.code-boxes i{font-style:normal;display:grid;place-items:center;height:54px;border-radius:12px;
+  font-family:Orbitron,system-ui,sans-serif;font-weight:900;font-size:22px;color:#fff;
+  background:linear-gradient(180deg,rgba(70,10,90,.55),rgba(10,2,30,.65));
+  border:1px solid rgba(255,120,220,.75);
+  box-shadow:0 6px 0 rgba(58,6,80,.9),0 14px 24px rgba(0,0,0,.55),
+             inset 0 1px 0 rgba(255,255,255,.3),0 0 20px rgba(255,46,166,.4);
+  text-shadow:0 0 14px rgba(255,46,166,.95),0 0 30px rgba(0,229,255,.5);
+  animation:flipIn .6s cubic-bezier(.2,1.5,.3,1) backwards}
+.code-boxes i:nth-child(2){animation-delay:.05s}.code-boxes i:nth-child(3){animation-delay:.1s}
+.code-boxes i:nth-child(4){animation-delay:.15s}.code-boxes i:nth-child(5){animation-delay:.2s}
+.code-boxes i:nth-child(6){animation-delay:.25s}.code-boxes i:nth-child(7){animation-delay:.3s}
+.code-boxes i:nth-child(8){animation-delay:.35s}
+@keyframes flipIn{from{opacity:0;transform:rotateX(92deg) translateY(14px)}to{opacity:1;transform:none}}
+.code-zone.expired .code-boxes i{opacity:.35;filter:grayscale(.8)}
+.timer{height:7px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:13px;overflow:hidden;
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.7)}
+.timer i{display:block;height:100%;width:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta));
+  box-shadow:0 0 14px rgba(255,46,166,.9);transition:width 1s linear}
+
+.hint{margin:15px 2px 0;color:#e6dcff;font-size:clamp(12px,3.2vw,13.5px);font-weight:600;letter-spacing:.02em;
+  text-shadow:0 1px 8px rgba(0,0,0,.95)}
+.api-line{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:13px;flex-wrap:wrap;
+  font-size:clamp(11px,3vw,12.5px);font-weight:700;letter-spacing:.1em;color:var(--muted);
+  text-shadow:0 1px 8px rgba(0,0,0,.95)}
+.api-line i{width:8px;height:8px;border-radius:50%;background:#ffb347;box-shadow:0 0 10px #ffb347;animation:pulse 1.6s infinite}
+.api-line.ok i{background:#2dff9a;box-shadow:0 0 10px #2dff9a}
+.api-line.bad i{background:#ff4250;box-shadow:0 0 10px #ff4250}
+@keyframes pulse{50%{transform:scale(1.45);opacity:.55}}
+
+/* Sections below the hero */
+main.sections{position:relative;z-index:2;width:min(920px,100%);margin:0 auto;
+  padding:10px 18px 8px}
+section.block{padding:44px 0 8px}
+section.block h2{margin:0;font-family:Orbitron,system-ui,sans-serif;font-weight:800;
+  font-size:clamp(22px,5.6vw,32px);letter-spacing:.08em;line-height:1.2;text-wrap:balance;
+  background:linear-gradient(92deg,#fff,var(--magenta) 55%,var(--cyan));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 2px rgba(0,0,0,.75)) drop-shadow(0 0 14px rgba(139,61,255,.45))}
+.rule{display:flex;align-items:center;gap:10px;margin:16px 0 22px;max-width:340px}
+.rule::before{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,46,166,.85),transparent)}
+.rule i{width:6px;height:6px;background:var(--cyan);transform:rotate(45deg);box-shadow:0 0 10px rgba(0,229,255,.95)}
+.lead{margin:0;font-size:18px;font-weight:600;line-height:1.65;color:#ece4ff;max-width:68ch}
+.lead + .lead{margin-top:14px}
+.lead b{color:var(--magenta)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 20px 44px rgba(0,0,0,.5),0 0 30px rgba(139,61,255,.18),inset 0 1px 0 rgba(255,255,255,.1)}
+
+/* Facts */
+.facts{display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.fact{padding:22px 22px 20px;border-bottom:1px solid rgba(139,61,255,.22)}
+.fact:nth-child(odd){border-right:1px solid rgba(139,61,255,.22)}
+.fact:nth-last-child(-n+2){border-bottom:0}
+.fact .big{display:block;font-family:Orbitron,system-ui,sans-serif;font-weight:900;font-size:24px;letter-spacing:.05em;color:var(--cyan);
+  text-shadow:0 0 18px rgba(0,229,255,.5)}
+.fact .small{display:block;margin-top:5px;font-size:15.5px;font-weight:600;line-height:1.45;color:#ddd2ff}
+.features{margin-top:16px;padding:20px 22px}
+.features h3{margin:0 0 14px;font-size:15px;font-weight:700;letter-spacing:.22em;color:var(--magenta)}
+.features ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 26px}
+.features li{display:flex;align-items:baseline;gap:12px;font-size:16.5px;font-weight:600;color:#ece4ff}
+.features code{font-family:Rajdhani,sans-serif;font-weight:700;font-size:16.5px;color:var(--volt);
+  background:rgba(255,233,61,.08);border:1px solid rgba(255,233,61,.35);
+  border-radius:8px;padding:1px 9px;white-space:nowrap}
+
+/* About steps */
+.steps{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.steps li{padding:20px 20px 18px}
+.steps .n{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;
+  font-family:Orbitron,system-ui,sans-serif;font-weight:900;font-size:16px;color:#fff;
+  background:linear-gradient(135deg,var(--magenta),var(--violet) 60%,#0077ff);
+  box-shadow:0 4px 0 #3d0a5e,0 10px 24px rgba(255,46,166,.4)}
+.steps h3{margin:14px 0 6px;font-size:18px;font-weight:700;letter-spacing:.04em;color:#fff}
+.steps p{margin:0;font-size:15.5px;font-weight:600;line-height:1.55;color:#d8ccff}
+
+/* FAQ */
+.faq{overflow:hidden}
+.faq details{border-bottom:1px solid rgba(139,61,255,.22)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:19px 22px;font-size:18px;font-weight:700;color:#fff}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:0 0 auto;font-family:Orbitron,system-ui,sans-serif;font-weight:900;font-size:20px;color:var(--magenta);
+  transition:transform .25s;text-shadow:0 0 12px rgba(255,46,166,.8)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0;padding:0 22px 20px;font-size:16.5px;font-weight:600;line-height:1.6;color:#ddd2ff;max-width:68ch}
+.faq code{font-family:Rajdhani,sans-serif;font-weight:700;color:var(--volt)}
+
+/* CEO / Founder */
+.ceo{display:flex;gap:26px;align-items:center;padding:30px 30px 28px;
+  background:linear-gradient(150deg,rgba(255,46,166,.16),rgba(14,4,38,.7) 55%,rgba(0,229,255,.12));
+  border:1px solid rgba(255,120,220,.45);border-radius:22px;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 24px 52px rgba(0,0,0,.55),0 0 44px rgba(255,46,166,.24),inset 0 1px 0 rgba(255,255,255,.18)}
+.ceo .mark{position:relative;flex:0 0 auto;width:112px;height:112px;border-radius:50%;overflow:hidden;
+  display:grid;place-items:center;
+  font-family:Orbitron,system-ui,sans-serif;font-weight:900;font-size:48px;color:#fff;
+  background:radial-gradient(circle at 34% 28%,#3d1178,#160536 72%);
+  border:2px solid rgba(255,255,255,.35);
+  box-shadow:0 0 0 4px rgba(139,61,255,.4),0 0 40px rgba(255,46,166,.55),0 22px 42px rgba(0,0,0,.6);
+  text-shadow:0 0 18px var(--magenta)}
+.ceo .mark img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ceo h3{margin:0;font-family:Orbitron,system-ui,sans-serif;font-weight:900;font-size:27px;letter-spacing:.1em;
+  background:linear-gradient(92deg,#fff,var(--magenta) 55%,var(--cyan));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.ceo .role{margin:4px 0 12px;font-size:13px;font-weight:700;letter-spacing:.32em;color:var(--cyan)}
+.ceo p{margin:0;font-size:16.5px;font-weight:600;line-height:1.65;color:#ece4ff;max-width:58ch}
+
+footer{position:relative;z-index:2;margin-top:56px;padding:30px 18px calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  text-align:center;border-top:1px solid rgba(139,61,255,.3);
+  background:linear-gradient(180deg,transparent,rgba(4,1,16,.78))}
+footer .fname{font-family:Orbitron,system-ui,sans-serif;font-weight:900;font-size:18px;letter-spacing:.18em;color:#fff;
+  text-shadow:0 0 16px rgba(255,46,166,.65)}
+footer p{margin:9px 0 0;font-size:15px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
+footer a{color:var(--cyan);font-weight:700;text-decoration:none}
+footer a:hover{text-decoration:underline}
+
+#toast{position:fixed;left:50%;z-index:9;pointer-events:none;text-align:center;
+  bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,24px) rotateX(40deg);opacity:0;max-width:min(92vw,440px);
+  background:linear-gradient(180deg,rgba(58,8,80,.9),rgba(12,2,32,.94));
+  border:1px solid rgba(255,120,220,.65);color:var(--bone);font-weight:700;font-size:15px;
+  padding:13px 20px;border-radius:15px;
+  box-shadow:0 20px 40px rgba(0,0,0,.7),0 0 28px rgba(255,46,166,.4);
+  transition:all .35s cubic-bezier(.2,1.4,.3,1)}
+#toast.on{transform:translate(-50%,0);opacity:1}
+
+@media (max-width:640px){
+  .facts{grid-template-columns:1fr}
+  .fact:nth-child(odd){border-right:0}
+  .fact:nth-last-child(-n+2){border-bottom:1px solid rgba(139,61,255,.22)}
+  .fact:last-child{border-bottom:0}
+  .features ul{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .ceo{flex-direction:column;text-align:center;padding:28px 22px 26px}
+  .ceo p{margin:0 auto}
+  section.block{padding-top:38px}
+}
+@media (max-height:760px){
+  .avatar-wrap{width:118px;height:118px}
+  .avatar .mono{font-size:44px}
+  .card{padding:20px 20px 16px}
+  .divider{margin-top:13px}
+  .cc-wrap,.num-wrap{min-height:50px}
+  .btn{min-height:54px;margin-top:13px}
+  .code-boxes i{height:45px;font-size:19px}
+  .hint{margin-top:11px}
+  .hero-title{font-size:clamp(28px,8.6vw,42px)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+<style id="themeVars">:root{--void:#14060d;--void2:#230d18;--magenta:#be185d;--violet:#be185d;--cyan:#fda4af;--bone:#fff1f2;--muted:#c29dab;}</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
+<div class="gridfx" aria-hidden="true"></div>
+<div class="streaks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<canvas id="particles" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="stage">
+  <div class="hero">
+    <div class="avatar-wrap">
+      <span class="ring2" aria-hidden="true"></span>
+      <span class="ring" aria-hidden="true"></span>
+      <div class="avatar">
+        <span class="mono" aria-hidden="true">H</span>
+        <img src="https://kommodo.ai/i/bISjp7aY5Z3HLDZosWVz" alt="{{BOT_NAME}}" onerror="this.style.display='none'">
+      </div>
+      <span class="online"><i aria-hidden="true"></i>ONLINE</span>
+    </div>
+    <h1 class="hero-title">{{BOT_NAME}}</h1>
+    <p class="hero-tag">WHATSAPP PAIRING — FREE, FAST, NO API KEY</p>
+  </div>
+  <div class="card-float">
+    <section class="card" id="pairCard" aria-label="WhatsApp pairing">
+      <div class="brand">
+        <h1>{{BOT_NAME}}</h1>
+        <p>WHATSAPP PAIRING</p>
+      </div>
+      <div class="divider" aria-hidden="true"><i></i></div>
+
+      <button class="country-btn" id="countryBtn" type="button" aria-expanded="false" aria-haspopup="listbox" aria-label="Country">
+        <span class="flag" id="cFlag">🇵🇰</span>
+        <span><span class="cname" id="cName">Pakistan</span><span class="ccode" id="cCode">+92</span></span>
+        <span class="chev" aria-hidden="true">▾</span>
+      </button>
+      <div class="picker" id="picker">
+        <div class="search"><input id="cSearch" type="search" placeholder="Search country or code…  e.g. Cook, 682, UAE" autocomplete="off"></div>
+        <div class="clist" id="cList" role="listbox"></div>
+      </div>
+
+      <div class="num-row">
+        <div class="field cc">
+          <label for="ccInput">CODE</label>
+          <div class="cc-wrap"><span class="flag" id="dFlag">🇵🇰</span><span>+</span><input id="ccInput" inputmode="numeric" autocomplete="tel-country-code" maxlength="6" value="92" aria-label="Country code"></div>
+        </div>
+        <div class="field num">
+          <label for="numInput">PHONE NUMBER</label>
+          <div class="num-wrap"><input id="numInput" inputmode="tel" autocomplete="tel-national" placeholder="Paste full number" aria-label="Phone number"></div>
+        </div>
+      </div>
+      <div class="detect-line" id="detectLine" aria-live="polite">
+        <span class="flag" id="detFlag">🇵🇰</span><span id="detText">Pakistan selected — type or paste your number.</span>
+      </div>
+
+      <button class="btn" id="genBtn" type="button">GENERATE CODE</button>
+
+      <div class="code-zone" id="codeZone">
+        <div class="code-label"><span>YOUR PAIRING CODE</span><b id="timerText">2:00</b></div>
+        <div class="code-boxes" id="codeBoxes" aria-live="polite"></div>
+        <div class="timer"><i id="timerBar"></i></div>
+        <button class="btn copy" id="copyBtn" type="button">COPY CODE</button>
+      </div>
+
+      <p class="hint" id="pairHint">Linked Devices → Link with phone number</p>
+      <div class="api-line" id="apiLine"><i></i><span>{{BOT_NAME}}</span><span id="apiState">· online</span></div>
+    </section>
+  </div>
+  <a class="join-btn" href="{{CHANNEL_LINK}}" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.87 9.87 0 0 0 4.74 1.21c5.46 0 9.9-4.45 9.9-9.91C21.94 6.45 17.5 2 12.04 2zm0 18.13a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.13.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29z"/></svg>
+    JOIN WHATSAPP CHANNEL
+  </a>
+  <a class="scroll-cue" href="#facts">SCROLL<i aria-hidden="true"></i></a>
+</header>
+<main class="sections">
+  <section class="block reveal" id="facts">
+    <h2>Facts</h2>
+    <div class="rule" aria-hidden="true"><i></i></div>
+    <div class="panel facts">
+      <div class="fact">
+        <span class="big">FREE</span>
+        <span class="small">Pairing costs nothing — connect your number for free.</span>
+      </div>
+      <div class="fact">
+        <span class="big">NO SIGN-UP</span>
+        <span class="small">No registration and no API key needed to pair.</span>
+      </div>
+      <div class="fact">
+        <span class="big">8 CHARACTERS</span>
+        <span class="small">Your pairing code is 8 characters and expires in 2 minutes.</span>
+      </div>
+      <div class="fact">
+        <span class="big">DIRECT PAIRING</span>
+        <span class="small">{{BOT_NAME}} is a WhatsApp bot you pair directly from this page — no API, no key.</span>
+      </div>
+    </div>
+    <div class="panel features">
+      <h3>WHAT IT CAN DO</h3>
+      <ul>
+        <li><code>.play</code> Songs</li>
+        <li><code>.tt</code> / <code>.ig</code> TikTok &amp; Instagram video downloads</li>
+        <li><code>.csaudio</code> Sound stickers</li>
+        <li><code>.vv</code> View-once messages</li>
+        <li><code>antidelete</code> Recover deleted messages</li>
+        <li><code>.sessions</code> Session list</li>
+        <li><code>.status</code> Status tools</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block reveal" id="about">
+    <h2>About {{BOT_NAME}}</h2>
+    <div class="rule" aria-hidden="true"><i></i></div>
+    <p class="lead">{{BOT_NAME}} is a WhatsApp bot you connect to <b>your own number</b>, under <b>your own brand</b>, directly from this page. There is no registration and no API key — anyone can pair, straight from this page.</p>
+    <p class="lead">Pairing takes under a minute. Enter your WhatsApp number with its country code, tap <b>GENERATE CODE</b>, then enter the code in WhatsApp under Linked Devices.</p>
+    <ol class="steps">
+      <li class="panel">
+        <span class="n">1</span>
+        <h3>Enter your number</h3>
+        <p>Type your WhatsApp number with its country code in the pairing box above.</p>
+      </li>
+      <li class="panel">
+        <span class="n">2</span>
+        <h3>Generate the code</h3>
+        <p>Tap GENERATE CODE and an 8-character pairing code appears, valid for 2 minutes.</p>
+      </li>
+      <li class="panel">
+        <span class="n">3</span>
+        <h3>Link in WhatsApp</h3>
+        <p>Open WhatsApp → Linked Devices → Link with phone number, and enter the code.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="block reveal" id="faq">
+    <h2>FAQ</h2>
+    <div class="rule" aria-hidden="true"><i></i></div>
+    <div class="panel faq">
+      <details>
+        <summary>How do I pair?</summary>
+        <p>Enter your WhatsApp number with its country code, click GENERATE CODE, then enter the 8-character code in WhatsApp under Linked Devices → Link with phone number.</p>
+      </details>
+      <details>
+        <summary>Is pairing free?</summary>
+        <p>Yes — pairing is completely free. No registration and no API key are needed.</p>
+      </details>
+      <details>
+        <summary>How long does the code last?</summary>
+        <p>The code lasts 2 minutes. If it expires before you use it, just generate a fresh one.</p>
+      </details>
+      <details>
+        <summary>What if the code doesn't work?</summary>
+        <p>It most likely expired — generate a fresh one, and double-check that your number and country code are correct.</p>
+      </details>
+      <details>
+        <summary>What can {{BOT_NAME}} do?</summary>
+        <p><code>.play</code> for songs, <code>.tt</code> / <code>.ig</code> for TikTok and Instagram video downloads, <code>.csaudio</code> for sound stickers, <code>.vv</code> for view-once messages, antidelete to recover deleted messages, plus <code>.sessions</code> and <code>.status</code>.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="block reveal" id="ceo">
+    <h2>CEO / Founder</h2>
+    <div class="rule" aria-hidden="true"><i></i></div>
+    <div class="ceo">
+      <div class="mark">
+        <span aria-hidden="true">H</span>
+        <img src="https://kommodo.ai/i/bISjp7aY5Z3HLDZosWVz" alt="{{BOT_NAME}}" loading="lazy" onerror="this.style.display='none'">
+      </div>
+      <div>
+        <h3>HasaN MahmuD</h3>
+        <p class="role">FOUNDER &amp; CEO — {{BOT_NAME}}</p>
+        <p>HasaN MahmuD runs {{BOT_NAME}} — a WhatsApp multi-device bot with direct pairing, downloads, sound stickers, view-once and antidelete tools, made for everyone to pair under their own brand.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="reveal">
+  <div class="fname">{{BOT_NAME}}</div>
+  <p>Pairing is free — no registration, no API key.</p>
+  <p>Channel: <a href="{{CHANNEL_LINK}}">{{CHANNEL_LINK}}</a></p>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var $ = function(id){ return document.getElementById(id); };
+
+/* ---------- Toast ---------- */
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 3400);
+}
+
+/* ---------- Buttery-smooth 3D tilt on the card (lerped, max ~4deg / 3deg) ---------- */
+if(!reduced){
+  var card = $("pairCard");
+  var tRX = 0, tRY = 0, cRX = 0, cRY = 0, tiltRaf = null;
+  function tiltLoop(){
+    cRX += (tRX - cRX) * 0.14;
+    cRY += (tRY - cRY) * 0.14;
+    card.style.transform = "rotateY(" + cRY.toFixed(3) + "deg) rotateX(" + cRX.toFixed(3) + "deg)";
+    if(Math.abs(tRX - cRX) > 0.01 || Math.abs(tRY - cRY) > 0.01){
+      tiltRaf = requestAnimationFrame(tiltLoop);
+    } else {
+      card.style.transform = (tRX === 0 && tRY === 0) ? "" : "rotateY(" + tRY.toFixed(3) + "deg) rotateX(" + cRX.toFixed(3) + "deg)";
+      tiltRaf = null;
+    }
+  }
+  function kickTilt(){ if(!tiltRaf) tiltRaf = requestAnimationFrame(tiltLoop); }
+  card.addEventListener("pointermove", function(e){
+    var r = card.getBoundingClientRect();
+    var px = (e.clientX - r.left) / r.width - .5;
+    var py = (e.clientY - r.top) / r.height - .5;
+    tRY = px * 8; tRX = -py * 6;
+    kickTilt();
+  });
+  card.addEventListener("pointerleave", function(){ tRX = 0; tRY = 0; kickTilt(); });
+}
+
+/* ---------- Site status ---------- */
+/* The page itself is served by the bot, so if this page loaded, the server is up. */
+(function(){ var el = $("apiLine"); if(el){ el.classList.add("ok"); } var s = $("apiState"); if(s){ s.textContent = "· online"; } })();
+
+/* ---------- Pairing ---------- */
+var genBtn = $("genBtn"), codeZone = $("codeZone"), codeBoxes = $("codeBoxes");
+var currentCode = "", countdown = null;
+
+function digits(v){ return (v || "").replace(/\D/g, ""); }
+
+/* ================= COUNTRY DATA ================= */
+/* ISO|Name|Dial code — every WhatsApp country, incl. short-number nations */
+var RAW = [
+"AF|Afghanistan|93","AX|Åland Islands|358","AL|Albania|355","DZ|Algeria|213","AS|American Samoa|1684",
+"AD|Andorra|376","AO|Angola|244","AI|Anguilla|1264","AQ|Antarctica|672","AG|Antigua and Barbuda|1268",
+"AR|Argentina|54","AM|Armenia|374","AW|Aruba|297","AU|Australia|61","AT|Austria|43","AZ|Azerbaijan|994",
+"BS|Bahamas|1242","BH|Bahrain|973","BD|Bangladesh|880","BB|Barbados|1246","BY|Belarus|375","BE|Belgium|32",
+"BZ|Belize|501","BJ|Benin|229","BM|Bermuda|1441","BT|Bhutan|975","BO|Bolivia|591","BQ|Bonaire|599",
+"BA|Bosnia and Herzegovina|387","BW|Botswana|267","BR|Brazil|55","IO|British Indian Ocean Territory|246",
+"VG|British Virgin Islands|1284","BN|Brunei|673","BG|Bulgaria|359","BF|Burkina Faso|226","BI|Burundi|257",
+"KH|Cambodia|855","CM|Cameroon|237","CA|Canada|1","CV|Cabo Verde|238","KY|Cayman Islands|1345",
+"CF|Central African Republic|236","TD|Chad|235","CL|Chile|56","CN|China|86","CX|Christmas Island|61",
+"CC|Cocos (Keeling) Islands|61","CO|Colombia|57","KM|Comoros|269","CG|Congo|242","CD|DR Congo|243",
+"CK|Cook Islands|682","CR|Costa Rica|506","CI|Côte d'Ivoire|225","HR|Croatia|385","CU|Cuba|53",
+"CW|Curaçao|599","CY|Cyprus|357","CZ|Czechia|420","DK|Denmark|45","DJ|Djibouti|253","DM|Dominica|1767",
+"DO|Dominican Republic|1809","EC|Ecuador|593","EG|Egypt|20","SV|El Salvador|503","GQ|Equatorial Guinea|240",
+"ER|Eritrea|291","EE|Estonia|372","SZ|Eswatini|268","ET|Ethiopia|251","FK|Falkland Islands|500",
+"FO|Faroe Islands|298","FJ|Fiji|679","FI|Finland|358","FR|France|33","GF|French Guiana|594",
+"PF|French Polynesia|689","GA|Gabon|241","GM|Gambia|220","GE|Georgia|995","DE|Germany|49","GH|Ghana|233",
+"GI|Gibraltar|350","GR|Greece|30","GL|Greenland|299","GD|Grenada|1473","GP|Guadeloupe|590","GU|Guam|1671",
+"GT|Guatemala|502","GG|Guernsey|441481","GN|Guinea|224","GW|Guinea-Bissau|245","GY|Guyana|592",
+"HT|Haiti|509","HN|Honduras|504","HK|Hong Kong|852","HU|Hungary|36","IS|Iceland|354","IN|India|91",
+"ID|Indonesia|62","IR|Iran|98","IQ|Iraq|964","IE|Ireland|353","IM|Isle of Man|441624","IL|Israel|972",
+"IT|Italy|39","JM|Jamaica|1876","JP|Japan|81","JE|Jersey|441534","JO|Jordan|962","KZ|Kazakhstan|7",
+"KE|Kenya|254","KI|Kiribati|686","XK|Kosovo|383","KW|Kuwait|965","KG|Kyrgyzstan|996","LA|Laos|856",
+"LV|Latvia|371","LB|Lebanon|961","LS|Lesotho|266","LR|Liberia|231","LY|Libya|218","LI|Liechtenstein|423",
+"LT|Lithuania|370","LU|Luxembourg|352","MO|Macao|853","MG|Madagascar|261","MW|Malawi|265","MY|Malaysia|60",
+"MV|Maldives|960","ML|Mali|223","MT|Malta|356","MH|Marshall Islands|692","MQ|Martinique|596",
+"MR|Mauritania|222","MU|Mauritius|230","YT|Mayotte|262","MX|Mexico|52","FM|Micronesia|691","MD|Moldova|373",
+"MC|Monaco|377","MN|Mongolia|976","ME|Montenegro|382","MS|Montserrat|1664","MA|Morocco|212",
+"MZ|Mozambique|258","MM|Myanmar|95","NA|Namibia|264","NR|Nauru|674","NP|Nepal|977","NL|Netherlands|31",
+"NC|New Caledonia|687","NZ|New Zealand|64","NI|Nicaragua|505","NE|Niger|227","NG|Nigeria|234","NU|Niue|683",
+"KP|North Korea|850","MK|North Macedonia|389","MP|Northern Mariana Islands|1670","NO|Norway|47","OM|Oman|968",
+"PK|Pakistan|92","PW|Palau|680","PS|Palestine|970","PA|Panama|507","PG|Papua New Guinea|675",
+"PY|Paraguay|595","PE|Peru|51","PH|Philippines|63","PL|Poland|48","PT|Portugal|351","PR|Puerto Rico|1787",
+"QA|Qatar|974","RE|Réunion|262","RO|Romania|40","RU|Russia|7","RW|Rwanda|250","BL|Saint Barthélemy|590",
+"SH|Saint Helena|290","KN|Saint Kitts and Nevis|1869","LC|Saint Lucia|1758","MF|Saint Martin|590",
+"PM|Saint Pierre and Miquelon|508","VC|Saint Vincent and the Grenadines|1784","WS|Samoa|685","SM|San Marino|378",
+"ST|São Tomé and Príncipe|239","SA|Saudi Arabia|966","SN|Senegal|221","RS|Serbia|381","SC|Seychelles|248",
+"SL|Sierra Leone|232","SG|Singapore|65","SX|Sint Maarten|1721","SK|Slovakia|421","SI|Slovenia|386",
+"SB|Solomon Islands|677","SO|Somalia|252","ZA|South Africa|27","GS|South Georgia|500","KR|South Korea|82",
+"SS|South Sudan|211","ES|Spain|34","LK|Sri Lanka|94","SD|Sudan|249","SR|Suriname|597",
+"SJ|Svalbard and Jan Mayen|47","SE|Sweden|46","CH|Switzerland|41","SY|Syria|963","TW|Taiwan|886",
+"TJ|Tajikistan|992","TZ|Tanzania|255","TH|Thailand|66","TL|Timor-Leste|670","TG|Togo|228","TK|Tokelau|690",
+"TO|Tonga|676","TT|Trinidad and Tobago|1868","TN|Tunisia|216","TR|Türkiye|90","TM|Turkmenistan|993",
+"TC|Turks and Caicos Islands|1649","TV|Tuvalu|688","UG|Uganda|256","UA|Ukraine|380",
+"AE|United Arab Emirates|971","GB|United Kingdom|44","US|United States|1","UY|Uruguay|598",
+"UZ|Uzbekistan|998","VU|Vanuatu|678","VA|Vatican City|379","VE|Venezuela|58","VN|Vietnam|84",
+"VI|U.S. Virgin Islands|1340","WF|Wallis and Futuna|681","EH|Western Sahara|212","YE|Yemen|967",
+"ZM|Zambia|260","ZW|Zimbabwe|263"
+];
+function flagOf(iso){
+  if(iso === "XK") return "🇽🇰";
+  return iso.split("").map(function(c){
+    return String.fromCodePoint(0x1F1E6 + c.charCodeAt(0) - 65);
+  }).join("");
+}
+var COUNTRIES = RAW.map(function(s){
+  var p = s.split("|");
+  return { iso:p[0], name:p[1], dial:p[2], flag:flagOf(p[0]) };
+});
+/* shared dial codes: the main country wins auto-detect */
+var PRIORITY = { US:1, RU:1, AU:1, NO:1, RE:1, MA:1, FI:1, CW:1, GP:1 };
+var BY_DIAL = COUNTRIES.slice().sort(function(a,b){
+  if(b.dial.length !== a.dial.length) return b.dial.length - a.dial.length;
+  return (PRIORITY[b.iso]||0) - (PRIORITY[a.iso]||0);
+});
+function detectCountry(digits){
+  for(var i=0;i<BY_DIAL.length;i++){
+    var c = BY_DIAL[i];
+    if(digits.indexOf(c.dial) === 0 && digits.length > c.dial.length) return c;
+  }
+  return null;
+}
+function byIso(iso){ for(var i=0;i<COUNTRIES.length;i++) if(COUNTRIES[i].iso===iso) return COUNTRIES[i]; return COUNTRIES[0]; }
+
+/* Country picker + auto-detect — main website wala system:
+   poora number paste karo, flag + mulk + code khud pehchane.
+   Chhote (Cook Islands) aur lambe number dono — koi 10-15 wali had nahi. */
+var selected = byIso("PK");
+var countryBtn = $("countryBtn"), picker = $("picker"), cList = $("cList"), cSearch = $("cSearch");
+var ccInput = $("ccInput"), numInput = $("numInput"), detectLine = $("detectLine");
+
+function renderList(filter){
+  var q = (filter||"").trim().toLowerCase().replace(/^\+/,"");
+  var html = "", count = 0;
+  COUNTRIES.forEach(function(c){
+    if(q && c.name.toLowerCase().indexOf(q) === -1 && c.dial.indexOf(q) !== 0 && c.iso.toLowerCase() !== q) return;
+    count++;
+    html += '<button type="button" class="crow' + (c.iso===selected.iso ? " sel" : "") + '" role="option" data-iso="' + c.iso + '">' +
+      '<span class="flag">' + c.flag + '</span><span>' + c.name + '</span>' +
+      (c.iso===selected.iso ? '<span class="tick">✓</span>' : "") +
+      '<span class="dial">+' + c.dial + '</span></button>';
+  });
+  cList.innerHTML = count ? html : '<div class="cempty">No country found — try a name or code like 682</div>';
+  Array.prototype.forEach.call(cList.querySelectorAll(".crow"), function(row){
+    row.addEventListener("click", function(){
+      setCountry(byIso(row.getAttribute("data-iso")), true);
+      closePicker(); numInput.focus(); validatePhone();
+    });
+  });
+}
+function openPicker(){
+  picker.classList.add("open");
+  countryBtn.setAttribute("aria-expanded","true");
+  cSearch.value = ""; renderList("");
+  var sel = cList.querySelector(".crow.sel");
+  if(sel) cList.scrollTop = Math.max(0, sel.offsetTop - 100);
+}
+function closePicker(){
+  picker.classList.remove("open");
+  countryBtn.setAttribute("aria-expanded","false");
+}
+countryBtn.addEventListener("click", function(){
+  picker.classList.contains("open") ? closePicker() : openPicker();
+});
+cSearch.addEventListener("input", function(){ renderList(cSearch.value); });
+document.addEventListener("click", function(e){
+  if(picker.classList.contains("open") && !picker.contains(e.target) && !countryBtn.contains(e.target)) closePicker();
+});
+
+function setCountry(c, announce){
+  selected = c;
+  $("cFlag").textContent = c.flag;
+  $("cName").textContent = c.name;
+  $("cCode").textContent = "+" + c.dial;
+  $("dFlag").textContent = c.flag;
+  ccInput.value = c.dial;
+  $("detFlag").textContent = c.flag;
+  if(announce) validatePhone();
+}
+function formatNational(d){
+  if(d.length <= 4) return d;
+  if(d.length <= 7) return d.slice(0,3) + " " + d.slice(3);
+  if(d.length <= 10) return d.slice(0,3) + " " + d.slice(3,6) + " " + d.slice(6);
+  return d.slice(0,4) + " " + d.slice(4,7) + " " + d.slice(7);
+}
+function nationalDigits(){
+  var raw = numInput.value.trim();
+  var d = digits(raw);
+  if(raw.charAt(0) === "+" || d.indexOf("00") === 0){
+    var intl = d.indexOf("00") === 0 ? d.slice(2) : d;
+    if(intl.indexOf(selected.dial) === 0) return intl.slice(selected.dial.length);
+    return intl;
+  }
+  if(d.charAt(0) === "0") d = d.replace(/^0+/, "");
+  return d;
+}
+function validatePhone(){
+  var nat = nationalDigits();
+  var total = selected.dial.length + nat.length;
+  var ok = nat.length >= 4 && nat.length <= 12 && total >= 7 && total <= 15;
+  detectLine.className = "detect-line" + (ok ? " ok" : (nat.length ? " err" : ""));
+  $("detFlag").textContent = selected.flag;
+  if(!nat.length){
+    $("detText").textContent = selected.name + " selected — type or paste your number.";
+  } else if(ok){
+    $("detText").innerHTML = "<b>" + selected.name + "</b>&nbsp;·&nbsp;+" + selected.dial + " " +
+      formatNational(nat) + "&nbsp;· ready to pair";
+  } else if(nat.length < 4){
+    $("detText").textContent = selected.name + " — number is too short, keep typing…";
+  } else {
+    $("detText").textContent = selected.name + " — that number is too long. Check and try again.";
+  }
+  return ok;
+}
+/* Paste a full international number -> auto-detect country + flag */
+numInput.addEventListener("paste", function(e){
+  var text = (e.clipboardData || window.clipboardData).getData("text");
+  var d = digits(text);
+  if(d.indexOf("00") === 0) d = d.slice(2);
+  var c = detectCountry(d);
+  if(c && d.length - c.dial.length >= 4){
+    e.preventDefault();
+    setCountry(c, false);
+    numInput.value = formatNational(d.slice(c.dial.length));
+    validatePhone();
+    toast(c.flag + "  " + c.name + " detected — +" + c.dial);
+  }
+});
+numInput.addEventListener("input", function(){
+  var raw = numInput.value;
+  var d = digits(raw);
+  if(raw.trim().charAt(0) === "+" || d.indexOf("00") === 0){
+    var intl = d.indexOf("00") === 0 ? d.slice(2) : d;
+    var c = detectCountry(intl);
+    if(c) setCountry(c, false);
+  } else if(d.length >= 11 && d.charAt(0) !== "0"){
+    var c2 = detectCountry(d);
+    if(c2 && d.length - c2.dial.length >= 7 && d.length - c2.dial.length <= 12){
+      setCountry(c2, false);
+      numInput.value = formatNational(d.slice(c2.dial.length));
+    } else {
+      numInput.value = formatNational(d);
+    }
+  } else if(d.charAt(0) !== "0"){
+    numInput.value = formatNational(d);
+  }
+  validatePhone();
+});
+numInput.addEventListener("blur", function(){
+  var nat = nationalDigits();
+  if(nat) numInput.value = formatNational(nat);
+  validatePhone();
+});
+ccInput.addEventListener("input", function(){
+  this.value = digits(this.value).slice(0,6);
+  var exact = null;
+  for(var i=0;i<BY_DIAL.length;i++){ if(BY_DIAL[i].dial === this.value){ exact = BY_DIAL[i]; break; } }
+  if(exact) setCountry(exact, false);
+  validatePhone();
+});
+numInput.addEventListener("keydown", function(e){ if(e.key === "Enter") genBtn.click(); });
+ccInput.addEventListener("keydown", function(e){ if(e.key === "Enter") genBtn.click(); });
+setCountry(selected, false); validatePhone();
+
+function startTimer(seconds){
+  clearInterval(countdown);
+  var total = seconds, left = seconds;
+  function paint(){
+    var m = Math.floor(left/60), s = left % 60;
+    $("timerText").textContent = m + ":" + (s < 10 ? "0" : "") + s;
+    $("timerBar").style.width = (total ? (left/total*100) : 0) + "%";
+  }
+  paint();
+  countdown = setInterval(function(){
+    left--;
+    if(left <= 0){
+      left = 0; paint(); clearInterval(countdown);
+      codeZone.classList.add("expired");
+      $("timerText").textContent = "EXPIRED";
+      toast("Code expired — generate a new one.");
+      return;
+    }
+    paint();
+  }, 1000);
+}
+
+function showCode(raw, expiresIn){
+  currentCode = String(raw).replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0,8);
+  codeBoxes.innerHTML = "";
+  currentCode.split("").forEach(function(ch){
+    var i = document.createElement("i"); i.textContent = ch; codeBoxes.appendChild(i);
+  });
+  codeZone.classList.remove("expired");
+  codeZone.classList.add("on");
+  $("pairHint").style.display = "none";
+  startTimer(Math.max(10, parseInt(expiresIn, 10) || 120));
+}
+
+genBtn.addEventListener("click", function(){
+  if(!validatePhone()){ toast("Enter a valid phone number with country code."); $("numInput").focus(); return; }
+  var full = selected.dial + nationalDigits();
+
+  genBtn.disabled = true;
+  genBtn.textContent = "GENERATING…";
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var to = ctrl ? setTimeout(function(){ ctrl.abort(); }, 25000) : null;
+
+  fetch("/pair", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({number: full}),
+    signal: ctrl ? ctrl.signal : undefined
+  })
+  .then(function(r){
+    return r.text().then(function(txt){
+      var data = null;
+      try{ data = JSON.parse(txt); }catch(e){}
+      return {status: r.status, ok: r.ok, data: data, txt: txt};
+    });
+  })
+  .then(function(res){
+    if(to) clearTimeout(to);
+    if(res.data && res.data.code){
+      showCode(res.data.code, res.data.expiresIn);
+      toast("Code ready. Enter it in WhatsApp now.");
+    } else if(res.data && res.data.error){
+      toast(String(res.data.error));
+    } else {
+      toast("Pairing failed (server " + res.status + "). Try again.");
+    }
+  })
+  .catch(function(err){
+    if(to) clearTimeout(to);
+    toast(err && err.name === "AbortError"
+      ? "Server took too long to answer. Try again."
+      : "Connection failed — could not reach the pairing server.");
+  })
+  .then(function(){
+    genBtn.disabled = false;
+    genBtn.textContent = "GENERATE CODE";
+  });
+});
+
+$("copyBtn").addEventListener("click", function(){
+  if(!currentCode){ toast("Generate a code first."); return; }
+  var pretty = currentCode.slice(0,4) + "-" + currentCode.slice(4);
+  function done(){ toast("Copied: " + pretty); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(pretty).then(done).catch(function(){ fallbackCopy(pretty); done(); });
+  } else { fallbackCopy(pretty); done(); }
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+}
+
+/* ---------- Neon energy particles (delta-time, frame-rate independent) ---------- */
+(function particles(){
+  var canvas = $("particles"), ctx = canvas.getContext("2d");
+  if(!ctx) return;
+  var W = 0, H = 0, dots = [], dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var COLORS = ["190,24,93", "253,164,175", "190,24,93", "255,233,61"];
+  function seed(){
+    var count = Math.max(30, Math.min(72, Math.round(W * H / 22000)));
+    dots = [];
+    for(var i = 0; i < count; i++){
+      dots.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 0.7 + Math.random() * 1.9,
+        vy: -(0.1 + Math.random() * 0.3),
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: 0.002 + Math.random() * 0.005,
+        alpha: 0.16 + Math.random() * 0.45,
+        tw: Math.random() * Math.PI * 2,
+        c: COLORS[i % COLORS.length]
+      });
+    }
+  }
+  function resize(){
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W + "px"; canvas.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    seed();
+    if(reduced) draw(0, 0);
+  }
+  var lastP = performance.now();
+  function draw(t, dt){
+    ctx.clearRect(0, 0, W, H);
+    for(var i = 0; i < dots.length; i++){
+      var d = dots[i];
+      if(!reduced){
+        d.y += d.vy * dt * 60;
+        d.sway += d.swaySpeed * dt * 60;
+        if(d.y < -6){ d.y = H + 6; d.x = Math.random() * W; }
+      }
+      var x = d.x + Math.sin(d.sway) * 16;
+      var a = d.alpha * (0.7 + 0.3 * Math.sin(t / 800 + d.tw));
+      ctx.beginPath();
+      ctx.arc(x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(" + d.c + "," + a.toFixed(3) + ")";
+      ctx.shadowColor = "rgba(" + d.c + ",.9)";
+      ctx.shadowBlur = 9;
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  if(!reduced){
+    (function loop(t){
+      var now = t || 0;
+      var dt = Math.min(0.05, (now - lastP) / 1000); lastP = now;
+      draw(now, dt);
+      requestAnimationFrame(loop);
+    })(0);
+  }
+})();
+
+/* ---------- Smooth reveal on scroll ---------- */
+(function reveal(){
+  var els = document.querySelectorAll(".reveal");
+  if(!els.length) return;
+  if(reduced || !("IntersectionObserver" in window)){
+    for(var i = 0; i < els.length; i++) els[i].classList.add("in");
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+    });
+  }, {threshold: 0.12, rootMargin: "0px 0px -6% 0px"});
+  els.forEach(function(el){ io.observe(el); });
+})();
+})();
+</script>
+</body>
+</html>

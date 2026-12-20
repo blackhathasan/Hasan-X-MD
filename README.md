@@ -1,30 +1,15 @@
-# 🤖 EW,R HASAN
+# HASAN X-MD
 
-A WhatsApp bot built using the `@whiskeysockets/baileys` library with Telegram pairing support, SQLite database persistence, dynamic prefix (default `.`) and mode (default `public`) switching, group management tools, moderation, media utilities, and interactive commands.
+WhatsApp MD bot — pairing website se connect karo, phir `.menu` bhejo.
 
-<div align="center">
-  <a href="https://git.io/typing-svg">
-    <img src="https://readme-typing-svg.demolab.com?font=Ribeye&size=46&pause=1000&color=33ff00&center=true&width=900&height=95&lines=EW,R+HASAN;Multi+Device+WhatsApp+Bot;Owner:+BH-+HASAN+X+-MD2.0" alt="Typing SVG" />
-  </a>
-</div>
+## Chalana kaise hai
 
----
+1. Railway par is repo ko deploy karo (ya apne server par `npm install` phir `npm start`).
+2. Deploy ke baad jo website link mile, wahan apna number daal kar pairing code lo.
+3. WhatsApp → Settings → Linked Devices → Link with phone number instead → code likho.
+4. Khud ko `.menu` bhejo — bot chal gaya.
 
-## 📌 Bot & Owner Details
+## Config
 
-* **Bot Name:** `EW,R HASAN`
-* **Owner Name:** `𝗕𝗛- 𝗛𝗔𝗦𝗔𝗡 𝗫 -𝗠𝗗2.0`
-* **Owner Number:** `8801917467156`
-* **Default Prefix:** `.` (changeable via dynamic prefix command)
-* **Default Mode:** `public` (changeable between `public` and `private` via command)
-* **Telegram Pairing Group:** [Join Telegram Pairing Group](https://t.me/+YofJ2wovWg80NTE9)
-* **Database:** SQLite (`./database.sqlite`) + `SESSION_ID` / `./session` support
-
----
-
-## 🚀 Setup & Pairing
-
-### Step 1: Install Dependencies
-
-```bash
-npm install
+Naam, owner number, channel aur banner `setting/config.js` se badlo.
+Database nahi chahiye — bot local files se chalta hai.

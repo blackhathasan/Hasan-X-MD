@@ -1,36 +1,9 @@
-# Dependencies
 node_modules/
-package-lock.json
-
-# Runtime data & SQLite database
-tmp/
-temp/
-*.sqlite
-*.sqlite-journal
-*.sqlite-wal
-*.sqlite-shm
-*.db
-
-# Session & store files
-session/
-baileys_store.json
-commit-msg.txt
-
-# Environment variables
 .env
-config.env
-
-# Log files
+sessions/
+shadowmd/pairing/
+pairing.json
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Editor directories and files
-.idea/
-.vscode/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
+.DS_Store
+database/antidelete-media/
+sticker/sound/cache/
