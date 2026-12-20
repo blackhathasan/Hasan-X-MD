@@ -4,19 +4,19 @@
 const fs = require('fs')
 
 global.owner = "8801917467156" // owner ka number, country code ke saath
-global.OWNER_NAME = "HasaN MahmuD"
+global.OWNER_NAME = "EW,R HASAN"
 global.BOT_NAME = "HASAN X-MD"
 global.botName = "HASAN X-MD"
 global.botname = "HASAN X-MD"
-global.creatorName = "HasaN MahmuD"
-global.author = "HasaN MahmuD"
-global.footer = "Powered By Hasan X -Md"
+global.creatorName = "Powered by Hasan X -Md"
+global.author = "Powered by Hasan X -Md"
+global.footer = "Powered by Hasan X -Md"
 global.version = "V1"
 global.location = "Dhaka Bangladesh"
 
-global.logo = "https://kommodo.ai/i/bISjp7aY5Z3HLDZosWVz"
-global.banner = "https://kommodo.ai/i/bISjp7aY5Z3HLDZosWVz"
-global.menuImages = ["https://kommodo.ai/i/bISjp7aY5Z3HLDZosWVz"]
+global.logo = "https://postimg.cc/jWw3Hwnt"
+global.banner = "https://postimg.cc/jWw3Hwnt"
+global.menuImages = ["https://postimg.cc/jWw3Hwnt"]
 global.channelJid = ""
 global.channelName = "HASAN X-MD"
 
@@ -30,7 +30,7 @@ global.status = false // false = self mode, true = public mode
 
 global.link = ""
 global.wagc = ""
-global.thumbnail = "https://kommodo.ai/i/bISjp7aY5Z3HLDZosWVz"
+global.thumbnail = "https://postimg.cc/jWw3Hwnt"
 global.packname = "HASAN X-MD"
 global.themeemoji = "🥵"
 
