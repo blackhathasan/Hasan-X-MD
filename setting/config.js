@@ -8,9 +8,9 @@ global.OWNER_NAME = "Ew, R HasaN"
 global.BOT_NAME = "HASAN X-MD BOT"
 global.botName = "HASAN X-MD BOT"
 global.botname = "HASAN X-MD BOT"
-global.creatorName = "HasaN X-Md"
-global.author = "HasaN X-Md"
-global.footer = "Powered by HasaN X -Md"
+global.creatorName = "HasaN MahmuD"
+global.author = "HasaN MahmuD"
+global.footer = "Powered By HasaN X-Md BoT"
 global.version = "V1"
 global.location = "Dhaka Bangladesh"
 
@@ -31,7 +31,7 @@ global.status = false // false = self mode, true = public mode
 global.link = ""
 global.wagc = ""
 global.thumbnail = "https://i.postimg.cc/bv3Xj1zD/file-000000005da8821187118c799bdd26ea.png"
-global.packname = "HasaN X-Md"
+global.packname = "HasaN X-Md StK"
 global.themeemoji = "🥵"
 
 global.autoRecording = false
